@@ -42,7 +42,14 @@ async def main():
                             try:
                                 before = await page.locator('#balance').inner_text() if await page.locator('#balance').count() else None
                                 await loc.click(timeout=4000)
-                                await page.wait_for_timeout(1400)
+                                if btn == 'spin':
+                                    await page.wait_for_timeout(250)
+                                    row['spinningScreenshot'] = f'{variant}-{device}-spinning.png'
+                                    await page.screenshot(path=str(OUT / row['spinningScreenshot']), full_page=True)
+                                    row['reelDiagnostics'] = await page.evaluate("""() => { const s = typeof scene !== 'undefined' ? scene : null; if (!s) return null; return {config: { refit: window.SLOT_GAME_CONFIG.visual.refitOnTextureChange, aligned: window.SLOT_GAME_CONFIG.visual.alignedReelPhase }, cells: s.symbols.map((t,i) => ({ i, x:t.x, y:t.y, w:t.displayWidth, h:t.displayHeight, key:t.texture.key })), canvas: {w:s.scale.width, h:s.scale.height}, cols:window.SLOT_GAME_CONFIG.rules.cols, rows:window.SLOT_GAME_CONFIG.rules.rows}; }""")
+                                    await page.wait_for_timeout(1150)
+                                else:
+                                    await page.wait_for_timeout(1400)
                                 after = await page.locator('#balance').inner_text() if await page.locator('#balance').count() else None
                                 row['interactions'].append({'button': btn, 'ok': True, 'balanceBefore': before, 'balanceAfter': after, 'paytableVisible': await page.locator('#paytableModal').is_visible() if await page.locator('#paytableModal').count() else None})
                             except Exception as e:
