@@ -31,7 +31,7 @@ async def main():
                     row['viewport'] = await page.evaluate('() => ({innerWidth,innerHeight,dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,bodyWidth:document.body.scrollWidth,bodyHeight:document.body.scrollHeight})')
                     row['initialScreenshot'] = f'{variant}-{device}-initial.png'
                     await page.screenshot(path=str(OUT / row['initialScreenshot']), full_page=True)
-                    for id_ in ['game', 'reels', 'spin', 'minus', 'plus', 'lineUp', 'lineDown', 'autoSpin', 'menu', 'paytableModal']:
+                    for id_ in ['game', 'reels', 'spin', 'minus', 'plus', 'lineUp', 'lineDown', 'autoSpin', 'menu', 'paytableModal', 'announcementPanel']:
                         loc = page.locator('#' + id_)
                         row['checks'][id_] = {'count': await loc.count()}
                         if await loc.count():
@@ -50,6 +50,7 @@ async def main():
                     await page.wait_for_timeout(2500)
                     row['postScreenshot'] = f'{variant}-{device}-after-controls.png'
                     await page.screenshot(path=str(OUT / row['postScreenshot']), full_page=True)
+                    row['announcementComputed'] = await page.locator('#announcementPanel').evaluate('(e)=>({display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,opacity:getComputedStyle(e).opacity,rect:(()=>{let r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})(),text:e.innerText})') if await page.locator('#announcementPanel').count() else None
                     row['canvas'] = await page.locator('canvas').evaluate_all('(es)=>es.map(e=>({width:e.width,height:e.height,rect:(()=>{let r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})()}))')
                     row['failedImageSources'] = await page.locator('img').evaluate_all('(es)=>es.filter(e=>!e.complete||e.naturalWidth===0).map(e=>({src:e.currentSrc||e.src,alt:e.alt}))')
                 except Exception as e:
